@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoL Item Guesser</title>
+<link rel="icon" type="image/png" href="darkseal.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header">
+    <div class="brand">
+      <img src="darkseal.png" alt="" class="brand-seal">
+      <div class="brand-text">
+        <h1>LoL Item Guesser</h1>
+        <p>Guess the item from their modified images.</p>
+        <p>How far can you make it?</p>
+      </div>
+    </div>
+    <div class="live-score" id="liveScore" hidden>
+      <div class="live-score-block">
+        <span class="live-score-label">Score</span>
+        <span class="live-score-value" id="currentScoreVal">0</span>
+      </div>
+      <div class="live-score-divider"></div>
+      <div class="live-score-block">
+        <span class="live-score-label">Best · <span id="liveDifficultyLabel">—</span></span>
+        <span class="live-score-value ghost" id="currentBestVal">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MENU SCREEN ============ -->
+  <section class="screen menu-screen" id="menuScreen">
+    <p class="eyebrow">Choose your rank</p>
+    <h2 class="screen-title">Select a difficulty</h2>
+
+    <div class="difficulty-grid">
+
+      <button class="diff-card" data-difficulty="bronze">
+        <span class="diff-rank rank-bronze">Bronze</span>
+        <span class="diff-coverage">50% obscured</span>
+        <span class="diff-desc">Half the icon is blacked out. A fair starting point.</span>
+        <span class="diff-best">Best score: <b data-best="bronze">0</b></span>
+      </button>
+
+      <button class="diff-card" data-difficulty="emerald">
+        <span class="diff-rank rank-emerald">Emerald</span>
+        <span class="diff-coverage">75% obscured</span>
+        <span class="diff-desc">Only a sliver remains visible. Know your item shapes.</span>
+        <span class="diff-best">Best score: <b data-best="emerald">0</b></span>
+      </button>
+
+      <button class="diff-card" data-difficulty="challenger">
+        <span class="diff-rank rank-challenger">Challenger</span>
+        <span class="diff-coverage">90% obscured</span>
+        <span class="diff-desc">A thin edge of pixels. True mastery only.</span>
+        <span class="diff-best">Best score: <b data-best="challenger">0</b></span>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section class="screen game-screen" id="gameScreen" hidden>
+
+    <div class="game-topline">
+      <span class="game-rank-pill" id="gameRankPill">Bronze</span>
+      <span class="game-streak">Correct streak: <b id="gameStreak">0</b></span>
+    </div>
+
+    <div class="item-frame">
+      <div class="item-frame-inner">
+        <canvas id="itemCanvas" width="360" height="360"></canvas>
+        <div class="frame-corner tl"></div>
+        <div class="frame-corner tr"></div>
+        <div class="frame-corner bl"></div>
+        <div class="frame-corner br"></div>
+      </div>
+    </div>
+
+    <form class="guess-form" id="guessForm" autocomplete="off">
+      <div class="guess-wrap">
+        <input
+          type="text"
+          id="guessInput"
+          class="guess-input"
+          placeholder="TYPE ITEM NAME"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="false"
+          aria-autocomplete="list"
+          aria-controls="autocompleteList"
+        >
+        <ul class="autocomplete-list" id="autocompleteList" role="listbox" hidden></ul>
+      </div>
+      <button type="submit" class="guess-submit" aria-label="Submit guess">Guess</button>
+    </form>
+
+    <p class="guess-feedback" id="guessFeedback">&nbsp;</p>
+
+    <button class="quit-btn" id="quitBtn" type="button">Forfeit run</button>
+  </section>
+
+</div>
+
+<!-- ============ RESULT MODAL ============ -->
+<div class="modal-backdrop" id="resultModal" hidden>
+  <div class="modal-card">
+    <p class="modal-eyebrow" id="modalEyebrow">Run over</p>
+    <h2 class="modal-title" id="modalTitle">Nice try!</h2>
+
+    <div class="modal-item-preview">
+      <img id="modalItemImg" src="" alt="">
+      <div class="modal-item-meta">
+        <span class="modal-item-label">The item was</span>
+        <span class="modal-item-name" id="modalItemName">—</span>
+      </div>
+    </div>
+
+    <div class="modal-stats">
+      <div class="modal-stat">
+        <span class="modal-stat-label">Score</span>
+        <span class="modal-stat-value" id="modalScore">0</span>
+      </div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">Difficulty</span>
+        <span class="modal-stat-value" id="modalDifficulty">—</span>
+      </div>
+      <div class="modal-stat">
+        <span class="modal-stat-label">Best (this rank)</span>
+        <span class="modal-stat-value" id="modalBest">0</span>
+      </div>
+    </div>
+
+    <p class="modal-new-best" id="modalNewBest" hidden>✦ New personal best!</p>
+
+    <div class="modal-actions">
+      <button class="modal-btn primary" id="modalRetry">Try again</button>
+      <button class="modal-btn secondary" id="modalMenu">Change difficulty</button>
+    </div>
+  </div>
+</div>
+
+<script src="items.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
