@@ -283,7 +283,7 @@ function getAutocompleteMatches(rawQuery) {
       contains.push(item);
     }
   }
-  return [...starts, ...contains].slice(0, 8);
+  return [...starts, ...contains];
 }
 
 function highlightMatch(name, rawQuery) {
